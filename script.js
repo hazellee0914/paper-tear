@@ -28,12 +28,11 @@ function sound() {
     const s = c.createBufferSource(),
       g = c.createGain();
     s.buffer = b;
-    g.gain.value = 0.25;
+    g.gain.value = 0.9;
     s.connect(g).connect(c.destination);
     s.start();
   } catch (e) {}
 }
-
 function pos(e) {
   const r = paper.getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -42,6 +41,7 @@ paper.addEventListener('pointerdown', (e) => {
   down = true;
   last = pos(e);
   paper.setPointerCapture(e.pointerId);
+  sound();
 });
 paper.addEventListener('pointermove', (e) => {
   if (!down) return;
