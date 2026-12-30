@@ -16,7 +16,11 @@ let down = false,
   count = 0;
 const tearAudio = new Audio('tear.wav');
 tearAudio.preload = 'auto';
+let lastSound = 0;
 function sound() {
+  const now = Date.now();
+  if (now - lastSound < 220) return;
+  lastSound = now;
   try {
     tearAudio.currentTime = 0;
     tearAudio.play();
