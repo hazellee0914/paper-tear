@@ -15,21 +15,25 @@ let down = false,
   tears = 0,
   count = 0;
 let audioCtx = null;
-function sound() {
+async function sound() {
   try {
     const c =
       audioCtx ||
       (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
-    if (c.state === 'suspended') c.resume();
-    const b = c.createBuffer(1, c.sampleRate * 0.12, c.sampleRate),
+    await c.resume();
+    const b = c.createBuffer(1, c.sampleRate * 0.35, c.sampleRate),
       d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++)
       d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     const s = c.createBufferSource(),
-      g = c.createGain();
+      g = c.createGain(),
+      f = c.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 800;
     s.buffer = b;
-    g.gain.value = 0.9;
-    s.connect(g).connect(c.destination);
+    g.gain.setValueAtTime(1, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, c.currentTime + 0.35);
+    s.connect(f).connect(g).connect(c.destination);
     s.start();
   } catch (e) {}
 }
